@@ -1,18 +1,17 @@
-// src/ffmpegClient.ts
 import type {
   VideoFileState,
   PromoTextSettings,
   PromoPosition,
   PromoTiming,
-} from './types'; 
-
-const BACKEND_URL = 'http://31.129.106.153:4000';
+} from './types';
 
 type RenderPayload = {
   promoText: PromoTextSettings;
   position: PromoPosition;
   timing: PromoTiming;
 };
+
+const BACKEND_URL = 'http://localhost:3000'; 
 
 export async function renderPromoVideo(
   video: VideoFileState,
@@ -35,19 +34,12 @@ export async function renderPromoVideo(
     body: form,
   });
 
-  
-
   if (!response.ok) {
-    let message = 'Ошибка при рендере видео на сервере';
-    try {
-      const text = await response.text();
-      if (text) message = text;
-    } catch {}
-    throw new Error(message);
+    const text = await response.text();
+    throw new Error(text || 'Ошибка при рендере видео на сервере');
   }
 
   const blob = await response.blob();
-
   if (!blob || !blob.size) {
     throw new Error('Пустой ответ от сервера при рендере видео');
   }
